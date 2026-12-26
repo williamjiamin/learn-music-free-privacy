@@ -1,6 +1,6 @@
 # Simple Pattern — Privacy & App Assets
 
-Static files served at **learn-music-free.com** for the [Simple Pattern Android app](https://play.google.com/store/apps/details?id=).
+Static files served at **learn-music-free.com** for the [Simple Pattern Android app](https://play.google.com/store/apps/details?id=com.williamjiamin.simplevibratorai).
 
 ## Files
 
