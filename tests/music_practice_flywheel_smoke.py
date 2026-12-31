@@ -41,7 +41,7 @@ def check_file(site):
     assert policies == [expected] and text.index(expected) < text.index("<script>"), site
     assert not re.search(r"speechSynthesis|setInterval\(|<link\b|<audio\b|\bfetch\(", text)
     if site == PIANO:
-        assert digest == "X7jyTwF+2tWGf2YPYLTNkyqyk1ouIntxaoosmKOjCkI=", "lesson script changed"
+        assert digest == "Qj1tVH6lDfVLafDS9sYe2VeAw3aqVDFNCWq9m2tWpPY=", "lesson script changed"
     print(site, "CSP OK", digest, flush=True)
     return path.read_bytes()
 
@@ -129,13 +129,48 @@ def hide(page):
 def piano(page, shot):
     stats = LESSON["check_lesson"](page)
     assert stats["wraps"] == 540 and stats["tests"] == 139990 and stats["worst"] < .0001, stats
+    if page.viewport_size["width"] <= 560:
+        # Every active key must have a readable cue even on the outermost keys.
+        assert page.evaluate("""() => {
+          const white = [0, 2, 4, 5, 7, 9, 11];
+          for (const [start, end, pitch, part, finger] of notes) {
+            seek(start);
+            const cue = document.querySelector(part === "L" ? ".legend .left" : ".legend .right");
+            const name = "CDEFGAB"[white.indexOf(pitch % 12)] + (Math.floor(pitch/12) - 1);
+            const badge = cue.querySelector("b");
+            if (cue.querySelector("strong").textContent !== name || badge.textContent !== String(finger)
+                || badge.offsetWidth < 24 || getComputedStyle(badge).visibility !== "visible")
+              throw Error("Missing fingering for " + name + " at " + start);
+            // Sample the exposed center of each white key between the black keys.
+            const lower = part === "L";
+            const x = keys[pitch].x - (lower ? 0 : 12.5 * kw);
+            const y = keyY + .32 * (height - keyY);
+            const ratio = canvas.width / canvas.clientWidth;
+            const [r,g,b] = canvas.getContext("2d").getImageData(
+              Math.floor(x * ratio), Math.floor(y * ratio) + (lower ? Math.floor(canvas.height / 2) : 0),
+              1,1).data;
+            if ((lower ? b-r : r-b) < 40) throw Error("Wrong key or row for " + name + " at " + start);
+          }
+          return notes.length;
+        }""") == 76
     page.evaluate("seek(10.375)")
+    assert page.locator(".legend strong").all_text_contents() == ["E3", "A5"]
+    assert page.locator(".legend b").all_text_contents() == ["3", "5"]
     shot("piano")
+    if page.viewport_size["width"] <= 560:
+        for expected in ("false", "true"):
+            page.tap("#rows")
+            assert page.locator("#rows").get_attribute("aria-pressed") == expected
+            assert page.evaluate("position() === 10.375 && stacked === " + expected)
+            layout(page)
     for button in ("#digits", "#hands"):
         page.click(button)
         assert page.locator(button).get_attribute("aria-pressed") == "false"
+        if button == "#digits":
+            assert page.locator(".legend b").all_text_contents() == ["", ""]
         page.click(button)
         assert page.locator(button).get_attribute("aria-pressed") == "true"
+        assert page.locator(".legend b").all_text_contents() == ["3", "5"]
     page.select_option("#rate", ".75")
     page.click("#loop")
     page.click("#play")
@@ -362,6 +397,29 @@ def exercise(browser, pages, site, width, height, proof_dir, full=True):
     context.close()
 
 
+def offline_navigation(browser):
+    """A local folder has no web server to resolve directory links to index.html."""
+    context = browser.new_context(offline=True, has_touch=True, viewport={"width": 390, "height": 844})
+    page = context.new_page()
+    page.set_default_timeout(4000)
+    faults = []
+    page.on("pageerror", lambda error: faults.append(str(error)))
+    page.on("console", lambda msg: faults.append(msg.text[:180]) if msg.type == "error" else None)
+    page.on("request", lambda req: faults.append(req.url) if not req.url.startswith("file:") else None)
+    paths = {site: (ROOT / site / "index.html").as_uri() for site in SITES}
+    ready = {PIANO: "#octaves span", BEAT: "#strip .pulse", XYLO: ".bar"}
+    page.goto(paths[PIANO])
+    # Follow all six directed links in one trip without resetting the browser.
+    for target in (BEAT, XYLO, PIANO, XYLO, BEAT, PIANO):
+        page.locator("nav a").filter(has_text=LABELS[target]).tap()
+        page.wait_for_url(paths[target])
+        page.locator(ready[target]).first.wait_for(state="visible")
+        layout(page)
+        assert not faults, faults
+    context.close()
+    print("Offline phone navigation OK · 6 links opened playable files", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--proof-dir", type=Path)
@@ -372,6 +430,7 @@ def main():
     with sync_playwright() as pw:
         browser = LESSON["muted_browser"](pw)
         print("Muted", browser.browser_type.name, browser.version)
+        offline_navigation(browser)
         for width, height in SIZES + [(320, 740), (1440, 900)]:
             for site in SITES:
                 exercise(browser, pages, site, width, height, args.proof_dir, (width, height) in SIZES)

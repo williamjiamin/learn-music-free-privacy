@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-fHX4aPxZEQXu3qwFHP5VXyYy8Gt4LeZYSywhyz742YQ='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-mUQ4eNADvB2aUyMWTq5yelSB4hzXs80pfaO8/hJ8tgU='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simple Beat Trainer | Learn Music Free</title>
 <meta name="description" content="Tap along with a song to find its tempo, then start the metronome.">
@@ -170,6 +170,10 @@ nav a:focus-visible{outline:3px solid #ffb672;outline-offset:2px}
 </main>
 <script>
 "use strict";
+// Local files have no server to open a folder's index page.
+if (location.protocol === "file:") {
+  for (const link of document.querySelectorAll('nav a[href^="../"][href$="/"]')) link.href += "index.html";
+}
 const $ = id => document.getElementById(id);
 const pulses = Array.from({length:8}, (_, i) => {
   const pulse = document.createElement("span");
