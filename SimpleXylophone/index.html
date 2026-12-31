@@ -1,30 +1,347 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Simple Xylophone for Android | Learn Music Free</title>
-  <meta name="description" content="Play a tune on your Android device. Start with ten bars or switch to the wider seventeen-bar instrument.">
-  <style>
-    body { margin: 0; color: #19283c; background: #f8faf8; font: 112.5%/1.6 system-ui, sans-serif; }
-    main { max-width: 36rem; margin: 9vh auto; padding: 0 1.25rem; }
-    h1 { font-size: clamp(2rem, 7vw, 3.2rem); margin: .3em 0; line-height: 1.1; }
-    h2 { font-size: 1.3rem; margin: 2rem 0 .25rem; }
-    a { color: #165d56; text-underline-offset: .22em; }
-    .store { display: inline-block; padding: .8rem 1.2rem; background: #165d56; color: white; border-radius: .5rem; font-weight: 600; }
-    a:focus-visible { outline: 3px solid #b64c21; outline-offset: 4px; }
-  </style>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-xHhBvmf3uh5PEHdyBuMCohurxrbAfc+jS0ViI/MvAUQ='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simple Xylophone | Learn Music Free</title>
+<meta name="description" content="Tap the bars, slide across them or play the letter keys.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f8f4ed;--quiet:#bdcbca;--aqua:#89dde0;--amber:#ffc488;--edge:#3a484b;--well:#0c1214}
+body{margin:0;background:#101517;color:var(--paper);font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,1152px);margin:auto;padding:clamp(18px,3.4vw,42px) clamp(12px,3.4vw,46px) max(18px,env(safe-area-inset-bottom))}
+header,.row,.switches,.exercise,.support{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;text-transform:uppercase;color:var(--quiet);letter-spacing:.16em;font-size:11px;font-weight:650}
+.brand span{color:var(--aqua)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(32px,4.6vw,54px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:8px 0}
+h2{font:normal clamp(23px,2.3vw,30px)/1.15 Georgia,serif;letter-spacing:-.01em}
+p{color:var(--quiet)}
+a{color:var(--aqua)}
+button,.store{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;min-width:44px;padding:9px 18px;color:inherit;border:1px solid #516164;border-radius:32px;background:#1c272a;cursor:pointer;font:600 15px/1.25 system-ui,sans-serif;touch-action:manipulation}
+.store{text-decoration:none;font-size:14px;background:transparent}
+.store span{color:var(--aqua);font-size:18px}
+button:active{background:#35474a}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+button[aria-pressed="true"]{color:#c5ffff;background:#1b4448;border-color:var(--aqua)}
+.primary{background:var(--paper);color:#102022;border-color:transparent}
+@media(hover:hover){button:enabled:hover,.store:hover{border-color:var(--aqua);box-shadow:0 0 0 1px var(--aqua)}}
+.panel{background:linear-gradient(165deg,#1c272a,#141d20 65%);border:1px solid #435053;border-radius:18px;padding:clamp(14px,2.15vw,28px);box-shadow:inset 0 1px #ffffff08}
+.switches{gap:8px}
+.segment{display:inline-flex;gap:3px;padding:3px;border-radius:30px;background:var(--well);border:1px solid var(--edge)}
+.segment button{font-size:14px;padding:8px 16px;border:1px solid transparent;min-height:44px;background:none;color:var(--quiet)}
+.segment button[aria-pressed=true]{background:#254247;color:#c7ffff;border-color:#629fa3}
+kbd{font:600 13px/1.45 system-ui,sans-serif;min-width:23px;padding:0 5px;display:inline-block;color:#dfebea;border:1px solid #708081;border-bottom-width:2px;border-radius:5px}
+.support{margin-top:18px;font-size:14px}
+footer{border-top:1px solid var(--edge);margin-top:16px;padding-top:6px}
+#warning{color:var(--amber);text-align:center}
+#warning:not(:empty){padding:10px 0}
+nav{display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:14px;font-weight:600;color:#b2e6e8;text-decoration:none}
+nav a::after{content:"→";font-size:18px}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+nav a:focus-visible{outline:3px solid #ffb672;outline-offset:2px}
+@media(max-width:570px){nav{gap:0;justify-content:space-between}nav a{font-size:13px;gap:5px}}
+@media(max-width:370px){nav a{width:100%}}
+@media(max-width:650px){
+  body{font-size:15px}header{margin-bottom:16px}.brand{font-size:10px;gap:8px}
+  .support{margin-top:14px;gap:8px;font-size:13px}.support p{flex:1 1 120px}
+  .store{padding:10px 12px;font-size:13px;gap:5px}
+  .segment button{padding:8px 11px}footer{margin-top:12px}
+  nav a{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:801px) and (max-height:850px){
+  main{padding-block:24px 10px}header{margin-bottom:18px}
+  .support{margin-top:14px}footer{margin-top:12px;padding-top:3px}
+}
+#range{color:var(--quiet);font-variant-numeric:tabular-nums;font-weight:600}
+.deck{--columns:10;--tall:clamp(200px,22vw,265px);--step:8px;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));align-items:center;gap:12px clamp(5px,.8vw,10px);margin:24px 0;padding:16px 12px 20px;background:linear-gradient(#11181b,#080e10);border-radius:14px;box-shadow:0 1px #435053,inset 0 2px 7px #0009;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.deck.wide{--columns:17;--step:5px;column-gap:6px}
+.bar{
+  --wood:hsl(calc(14deg + var(--n)*1deg) 55% calc(35% + var(--n)*.85%));
+  --edgewood:hsl(calc(10deg + var(--n)*1deg) 64% calc(21% + var(--n)*.75%));
+  height:calc(var(--tall) - var(--n)*var(--step));padding:0;position:relative;min-width:0;
+  border-radius:9px;border:1px solid #eeaa7144;touch-action:none;
+  color:#fff7e9;font-size:clamp(17px,2vw,24px);letter-spacing:.01em;font-weight:650;
+  text-shadow:0 1px 3px #3e190e,0 1px 2px #361103;
+  background:
+    linear-gradient(90deg,#fff4c92b,transparent 5%,transparent 92%,#45170036),
+    linear-gradient(179deg,#ffc58152,transparent 22%,#35090040 54%,transparent 80%,#e99e5e2b),
+    linear-gradient(88deg,transparent 11%,#ffca8826 18%,transparent 21% 28%,#4012031c 33%,transparent 38% 63%,#ffe1a51f 68%,transparent 87%),
+    linear-gradient(95deg,var(--wood),var(--edgewood) 100%);
+  box-shadow:inset 0 2px 1px #ffe2b786,inset 0 -3px 5px #39130485,0 4px 0 #451e11,0 8px 9px #0008;
+  transition:filter .13s,transform .11s;
+}
+.bar:nth-child(3n+1){background-position:0,0,25% 50%,0;background-size:auto,auto,165% 100%,auto}
+.bar:nth-child(3n){background-position:0,0,90% 50%,0;background-size:auto,auto,125% 100%,auto}
+.bar::before,.bar::after{content:"";position:absolute;width:8px;height:8px;top:16%;border-radius:50%;background:radial-gradient(circle at 38% 25%,#ffedcb,#c29862 40%,#765438 73%);box-shadow:0 1px 1px #efc18a9c,0 -1px 2px #38110b,0 0 0 2px #401c14aa}
+.bar::after{top:auto;bottom:16%}
+.bar kbd{position:absolute;bottom:25%;font-size:13px;line-height:1.3;border:1px solid #ffe9c682;background:#35160880;color:inherit}
+.bar span{transform:translateY(-12%)}
+.bar>*{pointer-events:none}
+.bar:enabled:hover{box-shadow:inset 0 2px 2px #ffe2b786,inset 0 -2px 3px #481709,0 4px 0 #52290f,0 8px 9px #0009;border-color:#ffda9e}
+.bar.near{outline:2px solid #7eaeb0;outline-offset:1px}
+.bar.target{outline:3px solid #a4fcff;outline-offset:1px;box-shadow:0 0 20px #66e0e75e,inset 0 0 18px #ffdb9055}
+.bar.target::before{background:#d7ffff;box-shadow:0 0 0 3px #144347,0 0 9px 5px #8dffff}
+.bar:focus-visible{outline:3px solid white;outline-offset:1px}
+.bar.struck{filter:brightness(1.55);transform:translateY(3px);transition:none;box-shadow:0 0 14px #ffc88870,inset 0 0 14px #ffe5b952}
+.exercise{gap:14px}
+.exercise p{margin-top:7px}
+#coach{flex-shrink:0}
+#route{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#route span{display:flex;align-items:center;justify-content:center;border-radius:9px;background:#0f1619;color:var(--paper);border:1px solid var(--edge);min-width:44px;min-height:44px}
+#route span.current{background:var(--aqua);color:#0c2427}
+#route span.done{color:var(--aqua);border-color:#599a9d}
+#feedback{font-size:14px;font-variant-numeric:tabular-nums}
+#feedback:not(:empty){padding-top:9px;color:var(--aqua)}
+@media(max-width:995px){.deck.wide{--columns:9;--tall:165px;--step:2px}.exercise{justify-content:flex-start}.exercise>div:first-child{width:100%}.exercise .primary{margin-left:auto}}
+@media(max-width:760px){.deck{--tall:185px;--step:5px;padding:10px 6px 14px;margin:18px 0;column-gap:6px}.bar{border-radius:7px}.bar::before,.bar::after{width:6px;height:6px}.bar::after{bottom:12%}.bar kbd{bottom:20%}}
+@media(max-width:600px){
+  .deck{--columns:5;--tall:137px;--step:3px}
+  .deck.wide{--columns:6;--tall:118px;--step:1.3px}
+  .bar kbd{font-size:12px;bottom:18%;min-width:20px}
+  .bar::before{top:12%}.bar::after{bottom:8%}.bar span{transform:translateY(-20%)}
+  #range{font-size:14px}.exercise{gap:10px}.exercise .primary{margin-left:auto}
+  #route{gap:5px;font-size:14px}#route span{min-width:35px;min-height:39px}
+  #coach{font-size:14px;padding-inline:14px}
+}
+@media(max-width:385px){.deck.wide{--columns:5}.deck{column-gap:6px}#route{gap:4px}#route span{min-width:32px}}
+@media(max-width:342px){.deck.wide{--columns:5;--tall:110px;--step:1px}.segment button{padding-inline:8px}#range{font-size:13px}}
+@media(min-width:996px) and (max-height:840px){.deck{--tall:238px;margin-block:18px}}
+@media(min-width:360px) and (max-width:600px){.exercise{justify-content:space-between}}
+</style>
 </head>
 <body>
-  <main>
-    <strong>Learn Music Free · Android</strong>
+<main>
+<header>
+  <div>
+    <div class="brand">Learn Music Free <span>/</span> Melody</div>
     <h1>Simple Xylophone</h1>
-    <p>Play a tune on your Android device. Start with ten bars or switch to the wider seventeen-bar instrument.</p>
-    <a class="store" href="https://play.google.com/store/apps/details?id=com.williamjiamin.SimpleXylophone">View on Google Play</a>
-    <h2>Play a short pattern</h2>
-    <p>Choose three neighbouring bars. Tap the first, second, third and second again, keeping the gaps even. Repeat the pattern starting one bar higher.</p>
-    <h2>Get help</h2>
-    <p>Open this app’s Google Play listing and choose <strong>App support</strong> to reach the developer.</p>
-  </main>
+    <p>Tap the bars, slide across them or play the letter keys.</p>
+  </div>
+</header>
+<section class="panel" aria-label="Xylophone">
+  <div class="switches">
+    <div class="segment" role="group" aria-label="Instrument size">
+      <button id="ten" aria-pressed="true">10 bars</button>
+      <button id="seventeen" aria-pressed="false">17 bars</button>
+    </div>
+    <span id="range"></span>
+  </div>
+  <div class="deck" id="bars" role="group" aria-label="Playable notes"></div>
+  <div class="exercise">
+    <div>
+      <h2>Play a short pattern</h2>
+      <p>Keep the gaps even. Move up one bar each time.</p>
+    </div>
+    <div id="route" aria-label="Pattern">1 – 2 – 3 – 2</div>
+    <button class="primary" id="coach" aria-pressed="false">Start drill</button>
+  </div>
+  <p role="status" id="feedback"></p>
+</section>
+<p id="warning" role="alert"></p>
+<div class="support">
+  <a class="store" href="https://play.google.com/store/apps/details?id=com.williamjiamin.SimpleXylophone">View on Google Play <span aria-hidden="true">↗</span></a>
+  <p>Need help? Choose <strong>App support</strong> on the store page.</p>
+</div>
+<footer>
+  <nav aria-label="More practice">
+    <a href="../piano-practice/">Piano Practice (Frère Jacques)</a>
+    <a href="../SimpleBeatTrainer/">Simple Beat Trainer</a>
+  </nav>
+</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const shortcuts = "ASDFGHJKL;QWERTYU";
+const notes = Array.from(shortcuts, (key,i) => ({
+  key,
+  name: "CDEFGAB"[i%7] + (4 + Math.floor(i/7)),
+  hz: 440 * 2 ** (([0,2,4,5,7,9,11][i%7] + 12*Math.floor(i/7) - 9) / 12)
+}));
+const deck = $("bars"), pointers = new Map(), buffers = new Map(), voices = new Set();
+const pattern = [0,1,2,1];
+let audio, coaching = false, base = 0, hits = [], lastScore = "";
+const bars = Array.from(notes, ({key,name},i) => {
+  const bar = document.createElement("button");
+  bar.className = "bar";
+  bar.style.setProperty("--n",i);
+  bar.setAttribute("aria-label",name + ", key " + key);
+  bar.setAttribute("aria-keyshortcuts",key);
+  const label = document.createElement("span"), badge = document.createElement("kbd");
+  label.textContent = name;
+  badge.textContent = key;
+  bar.append(label,badge);
+  // Keyboard or assistive activation. Pointers already sound on contact.
+  bar.onclick = e => { if (e.detail === 0) strike(i,e.timeStamp); };
+  return bar;
+});
+
+// One cached, damped modal response per note. The high modes decay first.
+// Normalize each voice below 0.1 so even ten coincident attacks have headroom.
+function mallet(hz) {
+  const rate = audio.sampleRate, damping = 6.6 * Math.sqrt(hz / 262);
+  const buffer = audio.createBuffer(1, Math.ceil(8 * rate / damping), rate);
+  const out = buffer.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate, a = t * 2 * Math.PI * hz;
+    const body = Math.sin(a) * Math.exp(-damping*t);
+    const modes = .44 * Math.sin(3.01*a) * Math.exp(-3.9*damping*t)
+                + .23 * Math.sin(5.79*a) * Math.exp(-8.1*damping*t);
+    const strike = .3 * Math.sin(2*Math.PI*(3400 - 45000*t)*t) * Math.exp(-325*t);
+    out[i] = Math.min(1, t/.0008) * (body + modes + strike);
+    peak = Math.max(peak,Math.abs(out[i]));
+  }
+  for (let i = 0; i < out.length; i++) out[i] *= .095 / peak;
+  return buffer;
+}
+function release(source) {
+  voices.delete(source);
+  source.disconnect();
+  source.onended = null;
+}
+function silence() {
+  for (const voice of voices) { voice.stop(); release(voice); }
+  pointers.clear();
+  for (const b of bars) {
+    clearTimeout(b.glow);
+    b.classList.remove("struck");
+  }
+  hits = [];
+  guide();
+}
+function sound(i) {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state !== "running") audio.resume().catch(audioError);
+  if (!buffers.has(i)) buffers.set(i, mallet(notes[i].hz));
+  if (voices.size >= 10) {
+    const oldest = voices.values().next().value;
+    oldest.stop();
+    release(oldest);
+  }
+  const source = audio.createBufferSource();
+  source.buffer = buffers.get(i);
+  source.connect(audio.destination);
+  source.onended = () => release(source);
+  voices.add(source);
+  source.start();
+}
+function audioError() {
+  $("warning").textContent = "Audio could not start. Check your browser’s sound settings.";
+}
+
+function guide(message = "") {
+  const next = base + pattern[hits.length];
+  bars.forEach((bar,i) => {
+    bar.classList.toggle("near", coaching && i >= base && i <= base+2);
+    bar.classList.toggle("target", coaching && i === next);
+  });
+  $("coach").setAttribute("aria-pressed",coaching);
+  $("coach").textContent = coaching ? "End drill" : "Start drill";
+  $("feedback").textContent = coaching ?
+    lastScore + message + "Play " + notes[next].name + " · " + (hits.length+1) + " of 4" : "";
+  $("route").replaceChildren();
+  pattern.forEach((offset,step) => {
+    const el = document.createElement("span");
+    el.textContent = coaching ? notes[base+offset].name : offset+1;
+    if (coaching) el.className = step < hits.length ? "done" : step === hits.length ? "current" : "";
+    if (step) $("route").append("–");
+    $("route").append(el);
+  });
+}
+function checkNote(i,time) {
+  if (i !== base + pattern[hits.length]) {
+    hits = [];
+    guide("Try again. ");
+    return;
+  }
+  hits.push(time);
+  if (hits.length === pattern.length) {
+    // Compare the spread of the three intervals with their mean, at any tempo.
+    const gaps = hits.slice(1).map((t,j) => t - hits[j]);
+    const mean = (hits[3] - hits[0]) / gaps.length;
+    const spread = Math.sqrt(gaps.reduce((sum,x) => sum + (x-mean)**2, 0) / gaps.length);
+    const score = mean > 0 ? Math.max(0,Math.round(100 * (1-spread/mean))) : 0;
+    lastScore = "Evenness " + score + "% · ";
+    hits = [];
+    base = (base + 1) % (deck.childElementCount - 2);
+  }
+  guide();
+}
+function strike(i,time) {
+  if (i < 0 || i >= deck.childElementCount || document.hidden) return;
+  const bar = bars[i];
+  clearTimeout(bar.glow);
+  bar.classList.add("struck");
+  bar.glow = setTimeout(() => bar.classList.remove("struck"),155);
+  try { $("warning").textContent = ""; sound(i); } catch { audioError(); }
+  if (coaching) checkNote(i,time);
+}
+function layout(count) {
+  base = 0;
+  lastScore = "";
+  deck.classList.toggle("wide",count === 17);
+  deck.replaceChildren(...bars.slice(0,count));
+  $("ten").setAttribute("aria-pressed", count === 10);
+  $("seventeen").setAttribute("aria-pressed", count === 17);
+  $("range").textContent = "C4 – " + notes[count-1].name;
+  silence();
+}
+$("ten").onclick = () => layout(10);
+$("seventeen").onclick = () => layout(17);
+$("coach").onclick = () => {
+  coaching = !coaching;
+  base = 0; hits = []; lastScore = "";
+  guide();
+};
+
+function cross(e) {
+  const el = document.elementFromPoint(e.clientX,e.clientY)?.closest(".bar");
+  const i = bars.indexOf(el);
+  const last = pointers.get(e.pointerId);
+  if (i < 0 || last === i) return;
+  pointers.set(e.pointerId,i);
+  // A fast glide can skip an entire bar between pointer samples.
+  if (last >= 0 && Math.abs(last-i) > 1) {
+    const from = bars[last].getBoundingClientRect();
+    const to = el.getBoundingClientRect();
+    if (Math.abs((from.top+from.bottom) - (to.top+to.bottom)) < 10) {
+      const step = Math.sign(i-last);
+      for (let j = last+step; j !== i; j += step) strike(j,e.timeStamp);
+    }
+  }
+  strike(i,e.timeStamp);
+}
+deck.onpointerdown = e => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  deck.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,-1);
+  cross(e);
+};
+deck.onpointermove = e => {
+  if (!pointers.has(e.pointerId)) return;
+  const samples = e.getCoalescedEvents?.() || [];
+  for (const sample of samples) cross(sample);
+  cross(e);
+};
+deck.onpointerup = deck.onpointercancel = deck.onlostpointercapture = e => pointers.delete(e.pointerId);
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const i = shortcuts.indexOf(e.key.toUpperCase());
+  if (i < 0 || i >= deck.childElementCount) return;
+  e.preventDefault();
+  strike(i,e.timeStamp);
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
+window.addEventListener("pagehide", silence);
+layout(10);
+</script>
 </body>
 </html>

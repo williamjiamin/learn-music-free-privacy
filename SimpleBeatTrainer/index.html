@@ -1,30 +1,357 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Simple Beat Trainer for Android | Learn Music Free</title>
-  <meta name="description" content="Find a tempo by tapping a beat, then practise with the metronome.">
-  <style>
-    body { margin: 0; color: #19283c; background: #f8faf8; font: 112.5%/1.6 system-ui, sans-serif; }
-    main { max-width: 36rem; margin: 9vh auto; padding: 0 1.25rem; }
-    h1 { font-size: clamp(2rem, 7vw, 3.2rem); margin: .3em 0; line-height: 1.1; }
-    h2 { font-size: 1.3rem; margin: 2rem 0 .25rem; }
-    a { color: #165d56; text-underline-offset: .22em; }
-    .store { display: inline-block; padding: .8rem 1.2rem; background: #165d56; color: white; border-radius: .5rem; font-weight: 600; }
-    a:focus-visible { outline: 3px solid #b64c21; outline-offset: 4px; }
-  </style>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-fHX4aPxZEQXu3qwFHP5VXyYy8Gt4LeZYSywhyz742YQ='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simple Beat Trainer | Learn Music Free</title>
+<meta name="description" content="Tap along with a song to find its tempo, then start the metronome.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f8f4ed;--quiet:#bdcbca;--aqua:#89dde0;--amber:#ffc488;--edge:#3a484b;--well:#0c1214}
+body{margin:0;background:#101517;color:var(--paper);font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,1152px);margin:auto;padding:clamp(18px,3.4vw,42px) clamp(12px,3.4vw,46px) max(18px,env(safe-area-inset-bottom))}
+header,.row,.switches,.exercise,.support{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px;text-transform:uppercase;color:var(--quiet);letter-spacing:.16em;font-size:11px;font-weight:650}
+.brand span{color:var(--aqua)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(32px,4.6vw,54px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:8px 0}
+h2{font:normal clamp(23px,2.3vw,30px)/1.15 Georgia,serif;letter-spacing:-.01em}
+p{color:var(--quiet)}
+a{color:var(--aqua)}
+button,.store{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;min-width:44px;padding:9px 18px;color:inherit;border:1px solid #516164;border-radius:32px;background:#1c272a;cursor:pointer;font:600 15px/1.25 system-ui,sans-serif;touch-action:manipulation}
+.store{text-decoration:none;font-size:14px;background:transparent}
+.store span{color:var(--aqua);font-size:18px}
+button:active{background:#35474a}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+button[aria-pressed="true"]{color:#c5ffff;background:#1b4448;border-color:var(--aqua)}
+.primary{background:var(--paper);color:#102022;border-color:transparent}
+@media(hover:hover){button:enabled:hover,.store:hover{border-color:var(--aqua);box-shadow:0 0 0 1px var(--aqua)}}
+.panel{background:linear-gradient(165deg,#1c272a,#141d20 65%);border:1px solid #435053;border-radius:18px;padding:clamp(14px,2.15vw,28px);box-shadow:inset 0 1px #ffffff08}
+.switches{gap:8px}
+.segment{display:inline-flex;gap:3px;padding:3px;border-radius:30px;background:var(--well);border:1px solid var(--edge)}
+.segment button{font-size:14px;padding:8px 16px;border:1px solid transparent;min-height:44px;background:none;color:var(--quiet)}
+.segment button[aria-pressed=true]{background:#254247;color:#c7ffff;border-color:#629fa3}
+kbd{font:600 13px/1.45 system-ui,sans-serif;min-width:23px;padding:0 5px;display:inline-block;color:#dfebea;border:1px solid #708081;border-bottom-width:2px;border-radius:5px}
+.support{margin-top:18px;font-size:14px}
+footer{border-top:1px solid var(--edge);margin-top:16px;padding-top:6px}
+#warning{color:var(--amber);text-align:center}
+#warning:not(:empty){padding:10px 0}
+nav{display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:14px;font-weight:600;color:#b2e6e8;text-decoration:none}
+nav a::after{content:"→";font-size:18px}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+nav a:focus-visible{outline:3px solid #ffb672;outline-offset:2px}
+@media(max-width:570px){nav{gap:0;justify-content:space-between}nav a{font-size:13px;gap:5px}}
+@media(max-width:370px){nav a{width:100%}}
+@media(max-width:650px){
+  body{font-size:15px}header{margin-bottom:16px}.brand{font-size:10px;gap:8px}
+  .support{margin-top:14px;gap:8px;font-size:13px}.support p{flex:1 1 120px}
+  .store{padding:10px 12px;font-size:13px;gap:5px}
+  .segment button{padding:8px 11px}footer{margin-top:12px}
+  nav a{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(min-width:801px) and (max-height:850px){
+  main{padding-block:24px 10px}header{margin-bottom:18px}
+  .support{margin-top:14px}footer{margin-top:12px;padding-top:3px}
+}
+.meter{display:flex;align-items:center;gap:13px;font-size:14px;color:var(--quiet)}
+#eighth{background:none;border-color:transparent;padding:7px 0 7px 8px;font-size:14px}
+.toggle{display:inline-block;width:38px;border-radius:20px;background:#4f5d60;padding:4px}
+.toggle::before{content:"";display:block;border-radius:50%;width:15px;height:15px;background:var(--paper);transition:transform .15s}
+[aria-pressed=true] .toggle{background:var(--aqua)}
+[aria-pressed=true] .toggle::before{transform:translateX(15px);background:#11282c}
+.tempo,.actions{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3.6vw,46px)}
+.tempo{margin:-10px auto 16px}
+.dial{position:relative;width:clamp(210px,28vw,320px);aspect-ratio:300/158}
+.dial svg{display:block;width:100%;height:100%;fill:none;stroke:#4c6163}
+#arc{stroke:var(--aqua);stroke-linecap:round}
+#needle{fill:var(--aqua);stroke:#122425;stroke-width:2}
+.readout{position:absolute;inset:26% 0 0;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:3px}
+#bpm{width:67%;min-height:44px;padding:0;border:none;appearance:textfield;background:none;color:var(--paper);font:normal clamp(60px,7.4vw,86px)/1 Georgia,serif;text-align:center;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.04em}
+#bpm::-webkit-outer-spin-button,#bpm::-webkit-inner-spin-button{appearance:none;margin:0}
+.unit{text-transform:uppercase;letter-spacing:.22em;font-size:12px;font-weight:700;color:var(--aqua)}
+.step{flex-direction:column;gap:3px;border-radius:16px;padding:10px 18px;width:92px;font-size:14px;font-weight:500;color:var(--quiet)}
+.step b{font-size:22px;font-weight:600;color:var(--paper)}
+.actions{gap:12px}
+.actions button{width:min(185px,46%);min-height:52px;font-size:16px}
+#tap{background:#24454a;border-color:#63989a}
+#tap.hit{background:var(--aqua);color:#102022}
+#tap.hit kbd{color:inherit;border-color:currentColor}
+#play::before{content:"";width:0;height:0;border:7px solid transparent;border-left:11px solid currentColor;border-right:0}
+#play[aria-pressed=true]::before{width:11px;height:11px;border:none;background:currentColor}
+#status{font-size:14px;min-height:21px;text-align:center;margin-top:9px}
+.exercise{border-top:1px solid var(--edge);padding-top:18px;margin-top:18px}
+.key{display:flex;align-items:center;gap:8px;color:var(--quiet);font-size:14px}
+.key::before,.pulse::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber)}
+#strip,.group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#strip{margin-top:16px}
+.group{grid-template-columns:repeat(4,1fr);gap:8px}
+.pulse{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;min-height:76px;border-radius:11px;background:#0c1315;border:1px solid #3b4b4e;font-size:22px;font-weight:600;color:#c0d4d5}
+.pulse::before{background:#526568}
+.pulse.strong{color:var(--amber)}
+.pulse.strong::before{background:var(--amber)}
+.pulse.now{color:#0a2024;background:var(--aqua);border-color:transparent;box-shadow:0 0 18px #89dde021}
+.pulse.strong.now{background:var(--amber);box-shadow:0 0 18px #ffc48821}
+.pulse.now::before{background:currentColor}
+@media(max-width:760px){.tempo{margin:4px auto 14px}.step{width:76px}.pulse{min-height:66px}}
+@media(max-width:520px){
+  .meter>span{display:none}.switches{gap:4px}
+  #eighth{font-size:13px;gap:6px;padding-left:0}
+  .segment{gap:0;padding:2px}.segment button{padding:6px;font-size:13px}
+  .tempo{gap:6px;margin:18px auto}.dial{width:56%}.step{padding:8px 5px;flex:1;font-size:12px}
+  #bpm{font-size:13vw}.unit{font-size:10px}
+  .actions button{width:50%;padding:8px;gap:6px}
+  .exercise{margin-top:14px;gap:7px}.key{font-size:12px}
+  #strip{gap:12px;margin-top:12px}.group{gap:4px}
+  .pulse{min-height:58px;border-radius:7px;font-size:18px;gap:5px}
+}
+@media(max-width:355px){.switches{justify-content:center}.dial{width:51%}#bpm{font-size:12vw}.actions button{font-size:14px}.key{width:100%}}
+@media(min-width:801px) and (max-height:850px){.panel{padding-block:20px}}
+</style>
 </head>
 <body>
-  <main>
-    <strong>Learn Music Free · Android</strong>
+<main>
+<header>
+  <div>
+    <div class="brand">Learn Music Free <span>/</span> Rhythm</div>
     <h1>Simple Beat Trainer</h1>
-    <p>Find a tempo by tapping a beat, then practise with the metronome.</p>
-    <a class="store" href="https://play.google.com/store/apps/details?id=com.williamjiamin.simplebeattrainer">View on Google Play</a>
-    <h2>Try eight steady beats</h2>
-    <p>Tap along with a familiar song. Use that tempo in the metronome and count two groups of four. Keep counting as you tap along, then try again a little slower.</p>
-    <h2>Get help</h2>
-    <p>Open this app’s Google Play listing and choose <strong>App support</strong> to reach the developer.</p>
-  </main>
+    <p>Tap along with a song to find its tempo, then start the metronome.</p>
+  </div>
+</header>
+<section class="panel" aria-label="Metronome">
+  <div class="switches">
+    <div class="meter"><span>Meter</span>
+      <div class="segment" role="group" aria-label="Meter" id="meter">
+        <button data-meter="2" aria-pressed="false">2/4</button>
+        <button data-meter="3" aria-pressed="false">3/4</button>
+        <button data-meter="4" aria-pressed="true">4/4</button>
+      </div>
+    </div>
+    <button id="eighth" aria-pressed="false">Eighth notes <span class="toggle" aria-hidden="true"></span></button>
+  </div>
+  <div class="tempo">
+    <button class="step" id="slower" aria-label="Slower (−5 BPM)"><b>−5</b> Slower</button>
+    <div class="dial">
+      <svg viewBox="0 0 300 158" aria-hidden="true">
+        <path id="ticks"/>
+        <path d="M21 150 A129 129 0 0 1 279 150" stroke-width="5"/>
+        <path id="arc" d="M21 150 A129 129 0 0 1 279 150" stroke-width="5" pathLength="200"/>
+        <circle id="needle" cx="21" cy="150" r="7"/>
+      </svg>
+      <label class="readout"><input id="bpm" type="number" min="40" max="240" step="1" value="96" inputmode="numeric" aria-label="Tempo in beats per minute"><span class="unit">BPM</span></label>
+    </div>
+    <button class="step" id="faster" aria-label="Faster (+5 BPM)"><b>+5</b> Faster</button>
+  </div>
+  <div class="actions">
+    <button id="tap" aria-keyshortcuts="T">Tap tempo <kbd>T</kbd></button>
+    <button id="play" class="primary" aria-pressed="false">Start</button>
+  </div>
+  <p id="status" role="status">Tap twice or type a tempo from 40 to 240.</p>
+  <div class="exercise"><h2>Try eight steady beats</h2><span class="key">Downbeat</span></div>
+  <div id="strip" aria-label="Count two groups of four">
+    <div class="group"></div><div class="group"></div>
+  </div>
+</section>
+<p id="warning" role="alert"></p>
+<div class="support">
+  <a class="store" href="https://play.google.com/store/apps/details?id=com.williamjiamin.simplebeattrainer">View on Google Play <span aria-hidden="true">↗</span></a>
+  <p>Need help? Choose <strong>App support</strong> on the store page.</p>
+</div>
+<footer>
+  <nav aria-label="More practice">
+    <a href="../piano-practice/">Piano Practice (Frère Jacques)</a>
+    <a href="../SimpleXylophone/">Simple Xylophone</a>
+  </nav>
+</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pulses = Array.from({length:8}, (_, i) => {
+  const pulse = document.createElement("span");
+  pulse.textContent = i + 1;
+  $("strip").children[Math.floor(i / 4)].append(pulse);
+  return pulse;
+});
+function mark(degrees, radius) {
+  const a = degrees * Math.PI / 180;
+  return [150 - radius * Math.cos(a), 150 - radius * Math.sin(a)];
+}
+$("ticks").setAttribute("d", Array.from({length:41}, (_,i) =>
+  "M" + mark(i*4.5, 149) + "L" + mark(i*4.5, i%4 ? 143 : 137)).join(" "));
+
+let bpm = 96, meter = 4, eighth = false, taps = [];
+let audio, sounds, running = false, session = 0;
+let anchor, nextTick, timer, frame, shown = -1, flash;
+const voices = new Map();
+
+// A short wooden knock with two damped modes. Render once per pitch.
+function clickBuffer(hz, level) {
+  const rate = audio.sampleRate;
+  const buffer = audio.createBuffer(1, Math.ceil(rate * .08), rate);
+  const out = buffer.getChannelData(0);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate, angle = 2 * Math.PI * hz * t;
+    out[i] = level * Math.min(t / .0007, 1) *
+      (Math.sin(angle) * Math.exp(-92*t) + .36 * Math.sin(2.62*angle) * Math.exp(-220*t));
+  }
+  return buffer;
+}
+
+function clickAt(when, kind) {
+  const source = audio.createBufferSource();
+  source.buffer = sounds[kind];
+  source.connect(audio.destination);
+  voices.set(source,when);
+  source.onended = () => { voices.delete(source); source.disconnect(); };
+  source.start(when);
+}
+
+function unschedule(after = -1) {
+  clearTimeout(timer);
+  for (const [voice,when] of voices) {
+    if (when <= after) continue;
+    voice.stop();
+    voice.disconnect();
+    voices.delete(voice);
+  }
+}
+
+// Timers only refill the queue. Use absolute audio time for every eighth,
+// skipping expired ticks after a stall instead of playing them in a burst.
+function schedule() {
+  const now = audio.currentTime, step = 30 / bpm;
+  nextTick = Math.max(nextTick, Math.ceil((now - anchor) / step));
+  while (anchor + nextTick * step < now + .105) {
+    const offbeat = nextTick % 2;
+    if (!offbeat || eighth) {
+      const kind = offbeat ? 2 : (nextTick / 2) % meter ? 1 : 0;
+      clickAt(anchor + nextTick * step, kind);
+    }
+    nextTick++;
+  }
+  timer = setTimeout(schedule, 24);
+}
+
+function show(beat) {
+  if (shown === beat) return;
+  shown = beat;
+  const groupStart = beat < 0 ? 0 : beat - beat % 8;
+  pulses.forEach((el,i) => {
+    el.className = "pulse" + ((groupStart+i) % meter ? "" : " strong");
+    if (beat >= 0 && i === beat % 8) {
+      el.classList.add("now");
+      el.setAttribute("aria-current","step");
+    } else el.removeAttribute("aria-current");
+  });
+}
+function paint() {
+  show(Math.max(-1, Math.floor((audio.currentTime - anchor) * bpm / 60)));
+  frame = requestAnimationFrame(paint);
+}
+
+function configure(value, beats = meter, subdivide = eighth) {
+  const next = Math.min(240, Math.max(40, Math.round(value)));
+  const changed = next !== bpm || beats !== meter || subdivide !== eighth;
+  if (running && changed) {
+    // Keep the current beat fraction, even when changing tempo mid-bar.
+    const now = audio.currentTime, phase = (now - anchor) * bpm / 30;
+    unschedule(now);
+    anchor = now - phase * 30 / next;
+    nextTick = Math.max(0, Math.floor(phase) + 1);
+  }
+  bpm = next; meter = beats; eighth = subdivide;
+  $("bpm").value = bpm;
+  $("arc").setAttribute("stroke-dasharray", (bpm-40) + " 200");
+  $("needle").setAttribute("transform", "rotate(" + (bpm-40)*.9 + " 150 150)");
+  $("slower").disabled = bpm === 40;
+  $("faster").disabled = bpm === 240;
+  for (const b of $("meter").children) b.setAttribute("aria-pressed", +b.dataset.meter === meter);
+  $("eighth").setAttribute("aria-pressed", eighth);
+  shown = -2;
+  if (running) {
+    if (changed) schedule();
+  } else show(-1);
+}
+
+function stop() {
+  session++;
+  running = false;
+  unschedule();
+  cancelAnimationFrame(frame);
+  show(-1);
+  taps = [];
+  $("play").textContent = "Start";
+  $("play").setAttribute("aria-pressed", false);
+  $("status").textContent = "Tap twice or type a tempo from 40 to 240.";
+}
+$("play").onclick = async () => {
+  if ($("play").getAttribute("aria-pressed") === "true") return stop();
+  const id = ++session;
+  $("play").textContent = "Stop";
+  $("play").setAttribute("aria-pressed", true);
+  $("warning").textContent = "";
+  try {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      sounds = [clickBuffer(1340,.48), clickBuffer(910,.32), clickBuffer(710,.16)];
+    }
+    await audio.resume();
+    if (session !== id) return;
+    if (document.hidden) return stop();
+    running = true;
+    anchor = audio.currentTime + .035;
+    nextTick = 0;
+    schedule();
+    paint();
+    $("status").textContent = "Count along. The downbeat sounds higher.";
+  } catch {
+    if (session !== id) return;
+    stop();
+    $("warning").textContent = "Audio could not start. Check your browser’s sound settings.";
+  }
+};
+
+function setTempo(value) {
+  taps = [];
+  configure(value);
+  $("status").textContent = bpm + " beats per minute";
+}
+function tap(time) {
+  if (taps.length && time - taps.at(-1) >= 2500) taps = [];
+  taps.push(time);
+  if (taps.length > 8) taps.shift();
+  clearTimeout(flash);
+  $("tap").classList.add("hit");
+  flash = setTimeout(() => $("tap").classList.remove("hit"),110);
+  if (taps.length < 2) {
+    $("status").textContent = "Tap again on the next beat.";
+    return;
+  }
+  const gaps = taps.slice(1).map((t,i) => t - taps[i]).sort((a,b) => a-b);
+  const median = (gaps[Math.floor(gaps.length/2)] + gaps[Math.floor((gaps.length-1)/2)]) / 2;
+  configure(60000 / Math.max(1,median));
+  $("status").textContent = bpm + " BPM · Last " + taps.length + " taps";
+}
+$("tap").onclick = e => tap(e.timeStamp);
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.toLowerCase() !== "t") return;
+  e.preventDefault();
+  tap(e.timeStamp);
+});
+$("slower").onclick = () => setTempo(bpm - 5);
+$("faster").onclick = () => setTempo(bpm + 5);
+$("bpm").onchange = e => setTempo(e.target.value ? e.target.valueAsNumber : bpm);
+$("bpm").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+for (const b of $("meter").children) b.onclick = () => configure(bpm, +b.dataset.meter);
+$("eighth").onclick = () => configure(bpm, meter, !eighth);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+window.addEventListener("pagehide", stop);
+configure(bpm);
+</script>
 </body>
 </html>
